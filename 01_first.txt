@@ -1,0 +1,97 @@
+This program is a very basic 32-bit Linux assembly program. Its only
+purpose is to terminate itself and return an exit status to the operating 
+system.
+
+The program begins with the data section:
+->section .data
+The data section is used to store initialized variables and constants. In 
+this program the section is empty because no variables or data are needed.
+
+Next is the code section:
+->section .txt
+The text section contains executable instructions that the CPU will run. 
+All assembly instructions are placed in this section.
+
+The line:
+->global _start
+tells the assembler and linker that _start is the entry point of the 
+program. When Linux loads the executable into memory, execution begins
+from the _start label.
+
+The label:
+->_start:
+marks the location where the CPU starts executing instructions. It is 
+similar to the main function in a C program.
+
+The first instruction is:
+->MOV eax, 1
+MOV means move data from one place to another. This instruction places the 
+value 1 into the EAX register.
+EAX is a 32-bit CPU register. When using Linux system calls through INT 
+80h, the EAX register is used to specify the system call number. Each 
+system call provided by the Linux kernel has a unique number.
+
+For example:
+1. System call number 1 represents exit.
+2. System call number 3 represents read.
+3. System call number 4 represents write.
+
+By placing 1 into EAX, the program tells the kernel that it wants to 
+execute the exit system call.
+
+The next instruction is:
+->MOV ebx, 1
+This places the value 1 into the EBX register.
+For the exit system call, EBX contains the exit status that will be 
+returned to the operating system when the program terminates.
+
+An exit status of 0 usually means the program completed successfully.
+A non-zero value such as 1 usually indicates some type of error or abnormal
+termination.
+
+Therefore this instruction sets the exit code to 1.
+The final instruction is:
+->INT 80h
+INT stands for interrupt. INT 80h is a software interrupt used by 32-bit 
+Linux programs to request services from the kernel.
+
+When this instruction executes, the CPU temporarily stops executing the 
+user program and transfers control to the Linux kernel.
+The kernel examines the values stored in various registers.
+
+EAX contains the system call number.
+EBX contains the first argument.
+ECX contains the second argument.
+EDX contains the third argument.
+
+In this program the kernel sees:
+EAX = 1
+which means execute the exit system call.
+
+It also sees:
+EBX = 1
+which means return an exit status of 1.
+
+The kernel then performs the equivalent of:
+exit(1);
+The process immediately terminates and control returns to the operating 
+system.
+
+Execution flow of the program:
+1. Program starts at _start.
+2. Value 1 is loaded into EAX to select the exit system call.
+3. Value 1 is loaded into EBX as the exit status.
+4. INT 80h transfers control to the Linux kernel.
+5. The kernel executes the exit system call.
+6. The process terminates and returns exit code 1.
+
+Equivalent C code:
+-> int main()
+-> {
+->	return 1;
+-> }
+
+Summary:
+The program does not display anything, read any input, or perform any 
+calculations. It simply requests the Linux kernel to terminate the process 
+by using the exit system call and returns an exit status of 1.
