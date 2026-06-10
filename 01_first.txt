@@ -4,8 +4,11 @@ system.
 
 The program begins with the data section:
 ->section .data
-The data section is used to store initialized variables and constants. In 
-this program the section is empty because no variables or data are needed.
+The "section" keyword is used to divide the program into different parts. Each part has a specific purpose.
+The ".data" section is used to store initialized variables. Any variable that already has a value assigned
+before the program starts is usually placed in this section.
+When the operating system loads the program into memory, it allocates space for everything declared inside the data section.
+In this program the section is empty because no variables or data are needed.
 
 Next is the code section:
 ->section .text
