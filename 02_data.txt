@@ -1,0 +1,216 @@
+DETAILED EXPLANATION
+
+01) section .data
+
+The "section" keyword is used to divide the program into different parts. Each part has a specific purpose.
+The ".data" section is used to store initialized variables. Any variable that already has a value assigned
+before the program starts is usually placed in this section.
+When the operating system loads the program into memory, it allocates space for everything declared inside the data section.
+
+In our program:
+-> section .data
+tells the assembler that everything below it belongs to the data section until another section is encountered.
+
+
+02) num DD 5
+
+This line creates a variable named "num".
+"num" is simply a label that refers to a memory location.
+The keyword "DD" stands for Define Doubleword.
+A doubleword occupies 4 bytes or 32 bits of memory.
+
+Common data definition directives:
+DB = Define Byte (1 byte)
+DW = Define Word (2 bytes)
+DD = Define Doubleword (4 bytes)
+DQ = Define Quadword (8 bytes)
+DT = Define Ten Bytes (10 bytes)
+
+The value 5 is stored inside the allocated 4-byte memory location.
+Conceptually:
+    Variable Name: num
+    Value Stored: 5
+    Size: 4 bytes
+
+Memory might look like:
+    Address Value
+    1000 5
+
+The exact address is assigned by the operating system and linker.
+
+
+03) section .text
+
+The ".text" section contains executable machine instructions.
+Every instruction that the CPU executes is normally placed in this section.
+The assembler separates program code from program data using sections.
+
+-> section .text
+means:
+"The following lines contain executable instructions."
+
+
+04) global _start
+
+The keyword "global" makes a symbol visible outside the current file.
+"_start" is a label.
+When linking the program, Linux needs to know where execution should begin.
+
+By writing:
+-> global _start
+
+we tell the linker:
+"The entry point of this program is called _start."
+Without this line, the linker would not know where the program begins.
+
+
+05) _start:
+
+This is a label.
+A label marks a specific location in memory.
+When Linux loads the program, it starts execution at the address associated with "_start".
+
+It is similar to:
+    int main()
+    in a C program.
+Everything below this label will be executed sequentially.
+
+
+06) MOV eax, 1
+
+MOV stands for Move.
+It copies data from a source to a destination.
+
+Syntax:
+    MOV destination, source
+
+Here:
+    MOV eax, 1
+means:
+    Copy the value 1 into register EAX.
+
+What is EAX?
+EAX is a 32-bit CPU register.
+Registers are very small storage locations built directly inside the processor.
+Accessing a register is much faster than accessing memory.
+The CPU uses registers to perform calculations and store temporary values.
+
+In Linux 32-bit system calls:
+EAX is used to hold the system call number.
+
+Examples:
+    System Call Number 1 = exit
+    System Call Number 3 = read
+    System Call Number 4 = write
+
+After executing:
+->MOV eax, 1
+
+EAX contains:
+1
+
+This tells Linux:
+"I want to execute system call number 1."
+
+
+07) MOV ebx, [num]
+
+Again MOV copies data.
+This instruction loads the value stored in variable num into EBX.
+
+What is EBX?
+EBX is another 32-bit register.
+For Linux system calls, EBX usually contains the first argument passed to the system call.
+
+What do square brackets mean?
+The brackets:
+    [num]
+
+mean:
+"Access the contents stored at the memory address represented by num."
+
+Without brackets:
+    MOV ebx, num
+
+EBX would receive the address of num.
+Example:
+    EBX = 1000
+
+With brackets:
+-> MOV ebx, [num]
+
+EBX receives the value stored at that address.
+Example:
+    Memory Address 1000 contains 5
+    EBX = 5
+
+This is called dereferencing memory.
+After execution:
+    EBX contains 5.
+
+
+08) INT 80h
+
+INT stands for Interrupt.
+80h means hexadecimal value 80.
+This instruction causes a software interrupt.
+A software interrupt transfers control from the user program to the operating system kernel.
+
+Why is this needed?
+A normal user program cannot directly:
+    - Read a file
+    - Write to a file
+    - Create a process
+    - Terminate itself
+    - Access hardware
+
+These operations must be performed by the operating system kernel.
+To request a service, the program performs a system call.
+INT 80h is the traditional 32-bit Linux mechanism for invoking a system call.
+
+What happens when INT 80h executes?
+Before INT 80h:
+    EAX = 1
+    EBX = 5
+
+The CPU switches from user mode to kernel mode.
+The Linux kernel examines the registers.
+It checks EAX.
+    EAX contains 1.
+
+Linux interprets this as:
+Execute the exit system call.
+Next it checks EBX.
+    EBX contains 5.
+
+Linux interprets this as:
+Use 5 as the exit status.
+The kernel effectively performs:
+    exit(5);
+
+The process immediately terminates.
+EXECUTION FLOW
+Step 1:
+    Linux starts execution at _start.
+
+Step 2:
+    MOV eax, 1
+EAX now contains the system call number for exit.
+
+Step 3:
+    MOV ebx, [num]
+EBX now contains the value stored in num, which is 5.
+
+Step 4:
+    INT 80h
+
+The kernel receives:
+    System Call Number = 1
+    Argument 1 = 5
+
+Step 5:
+    Kernel executes exit(5).
+
+Step 6:
+    Program terminates and returns status code 5 to the operating system.
+    EQUIVALENT C PROGRAM
