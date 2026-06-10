@@ -8,7 +8,7 @@ The data section is used to store initialized variables and constants. In
 this program the section is empty because no variables or data are needed.
 
 Next is the code section:
-->section .txt
+->section .text
 The text section contains executable instructions that the CPU will run. 
 All assembly instructions are placed in this section.
 

@@ -1,6 +1,6 @@
 section .data
 
-section .txt
+section .text
 global _start
 
 _start:
