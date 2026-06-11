@@ -70,7 +70,7 @@ Binary:
 
 Flags affected:
     Parity Flag (PF)
-    Interupt Flag (IF)
+    Interupt Enable Flag (IF)
 
 8) MOV cl, 0b11111111
 CL is an 8-bit register.
