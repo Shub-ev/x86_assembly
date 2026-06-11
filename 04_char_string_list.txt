@@ -1,0 +1,253 @@
+1) section .data
+The data section is used to store initialized data. Any variable declared in this
+section is allocated memory and assigned its value before the program begins execution.
+The operating system loads this section into memory when the program starts.
+Everything declared inside the data section represents data rather than executable instructions.
+
+
+2) char DB 'A'
+This line creates a variable named char.
+DB stands for Define Byte.
+A byte occupies 8 bits or 1 byte of memory.
+The value assigned to the variable is the character 'A'.
+
+Computers do not actually store letters directly. Characters are stored using character encoding systems such as ASCII.
+ASCII value of A:
+    Character    Decimal    Hexadecimal
+       A           65          41h
+
+Therefore:
+-> char DB 'A'
+is equivalent to:
+    char DB 65
+
+or:
+-> char DB 41h
+
+Memory representation:
+Address      Value
+1000         41h
+
+The actual address depends on the linker and operating system.
+
+
+3) list DB 1,2,3,4,5,6
+This line creates an array of bytes.
+The label list points to the first element of the array.
+Each value occupies one byte because DB is used.
+
+Memory layout:
+Address      Value
+2000         1
+2001         2
+2002         3
+2003         4
+2004         5
+2005         6
+
+The label list stores the address of the first element.
+Just like arrays in C:
+
+char list[] = {1,2,3,4,5,6};
+
+
+4) str1 DB "ABC", 0
+This line creates a string.
+A string is simply a sequence of bytes stored consecutively in memory.
+The characters are converted into ASCII values.
+ASCII values:
+    A = 65 = 41h
+    B = 66 = 42h
+    C = 67 = 43h
+
+The final 0 is called the null terminator.
+Memory layout:
+    Address      Value
+    3000         41h   (A)
+    3001         42h   (B)
+    3002         43h   (C)
+    3003         00h   (null terminator)
+
+The null terminator indicates the end of the string.
+This is the same convention used by C strings.
+Equivalent C declaration:
+char str1[] = "ABC";
+
+
+5) section .text
+The text section contains executable machine instructions.
+The CPU executes instructions stored in this section.
+Data belongs in the data section.
+Instructions belong in the text section.
+
+
+6) global _start
+The keyword global makes the symbol _start visible to the linker.
+Linux needs to know where program execution begins.
+This line tells the linker:
+"The entry point of this program is _start."
+Without this line the linker would not know where execution should begin.
+
+
+7) _start:
+This is a label.
+A label represents a location in memory.
+When Linux loads the executable, the CPU begins execution at the address associated with _start.
+
+
+8) MOV bl, [char]
+MOV means move or copy data.
+Syntax:
+    MOV destination, source
+
+Here:
+-> MOV bl, [char]
+means:
+Copy the value stored at memory location char into register BL.
+
+What is BL?
+BL is an 8-bit sub-register.
+Relationship:
+    EBX = 32 bits
+    BX  = lower 16 bits of EBX
+    BH  = upper 8 bits of BX
+    BL  = lower 8 bits of BX
+
+BL can store values from 0 to 255.
+What does [char] mean?
+Square brackets indicate memory access.
+
+Without brackets:
+MOV bl, char
+would refer to the address of char.
+
+With brackets:
+MOV bl, [char]
+the CPU loads the value stored at that memory location.
+Value loaded
+The variable contains:
+    A
+
+ASCII value:
+    65 decimal
+    41h hexadecimal
+
+After execution:
+    BL = 65
+or:
+    BL = 41h
+
+
+9) MOV cl, [list]
+CL is the lower 8-bit sub-register of ECX.
+
+Relationship:
+    ECX = 32 bits
+    CX  = lower 16 bits
+    CH  = upper 8 bits
+    CL  = lower 8 bits
+
+The instruction loads one byte from memory.
+The label list points to the first element of the array.
+Array contents:
+    1,2,3,4,5,6
+
+The first element is:
+    1
+
+Therefore:
+    CL = 1
+
+After execution.
+Accessing other elements
+Examples:
+    -> MOV cl, [list+1]
+loads:
+    2
+
+    -> MOV cl, [list+2]
+loads:
+    3
+and so on.
+
+
+10) MOV dl, [str1]
+DL is the lower 8-bit sub-register of EDX.
+Relationship:
+    EDX = 32 bits
+    DX  = lower 16 bits
+    DH  = upper 8 bits
+    DL  = lower 8 bits
+
+The label str1 points to the first character of the string.
+String:
+    ABC
+
+Memory:
+    A B C 0
+
+The first character is:
+    A
+
+ASCII value:
+    65
+
+After execution:
+    DL = 65
+
+Accessing other characters
+Examples:
+    -> MOV dl, [str1+1]
+
+loads:
+    B
+ASCII value:
+    66
+
+    -> MOV dl, [str1+2]
+loads:
+    C
+ASCII value:
+    67
+
+
+11) MOV eax, 1
+This instruction loads 1 into EAX.
+EAX is a 32-bit register.
+For Linux 32-bit system calls:
+    EAX = system call number
+
+Common system calls:
+    1 = exit
+    3 = read
+    4 = write
+
+Therefore:
+    -> MOV eax,1
+
+means:
+Request the Linux exit system call.
+
+
+12) INT 80h
+INT stands for interrupt.
+80h is the interrupt number used by Linux to perform system calls in 32-bit mode.
+When this instruction executes:
+    * The CPU switches from user mode to kernel mode.
+    * Control is transferred to the Linux kernel.
+    * The kernel examines the registers.
+
+At this point:
+    BL = 65
+    CL = 1
+    DL = 65
+    EAX = 1
+
+The kernel looks at EAX.
+EAX contains:
+    1
+
+which means:
+    exit
+
+The kernel then terminates the process.
