@@ -1,0 +1,185 @@
+01) section .bss
+The .bss section is used to store uninitialized variables.
+Unlike the .data section, no actual values are stored in the executable file. Only the amount of memory required is recorded.
+When the program starts, the operating system allocates memory for variables in the .bss section.
+Typical use cases:
+    buffer RESB 100
+    array  RESD 50
+This saves executable size because the initial values are not stored inside the program.
+
+
+2) num RESB 3
+RESB stands for Reserve Byte.
+Syntax:
+    RESB number_of_bytes
+
+Here:
+    -> num RESB 3
+means:
+Reserve 3 bytes of memory and label the first byte as num.
+
+Memory layout:
+    Address      Value
+    num          ?
+    num+1        ?
+    num+2        ?
+
+The bytes are reserved but not explicitly initialized by your code.
+You can think of it as:
+    char num[3];
+in C.
+
+
+03) section .data
+Already discussed previously.
+Used for initialized variables.
+
+
+04) num2 DB 3 DUP(2)
+This introduces a new NASM feature called DUP.
+Syntax:
+    count DUP(value)
+Meaning:
+Repeat the specified value multiple times.
+
+So:
+    -> num2 DB 3 DUP(2)
+expands internally to:
+    -> num2 DB 2,2,2
+
+Memory layout:
+    Address      Value
+    num2         2
+    num2+1       2
+    num2+2       2
+
+Equivalent C code:
+    char num2[3] = {2,2,2};
+
+
+05) _start:
+Program execution begins here.
+
+
+06) ;MOV [num], 1
+This line is commented out.
+The comment says:
+    -> ;MOV [num], 1
+
+Why is this a problem?
+Because NASM cannot determine the size of the memory destination.
+The assembler sees:
+    [num]
+but does not know whether you want to store:
+    1 byte
+    2 bytes
+    4 bytes
+    8 bytes
+
+For example:
+    -> mov byte [num], 1
+is valid.
+    -> mov word [num], 1
+is also valid.
+
+But:
+    -> mov [num], 1
+does not specify the size.
+Therefore NASM generates an error.
+
+
+07) MOV bl, 1
+Loads the value 1 into BL.
+BL is the lower 8 bits of EBX.
+After execution:
+    BL = 1
+
+
+08) MOV [num], bl
+Copies the value stored in BL into memory.
+Currently:
+    BL = 1
+
+Therefore:
+    -> MOV [num], bl
+
+stores:
+1
+at the first byte of the reserved memory.
+Memory now:
+    Address     Value
+    num          1
+    num+1        ?
+    num+2        ?
+
+This instruction works because the assembler can determine the size from BL.
+Since BL is 8 bits:
+Store exactly 1 byte
+
+
+09) MOV bl, [num2]
+Loads the first byte from num2 into BL.
+Memory:
+    num2         2
+    num2+1       2
+    num2+2       2
+
+The first element contains:
+2
+After execution:
+    BL = 2
+
+
+10) MOV [num+1], bl
+This stores BL into the second byte of num.
+Let's examine it carefully.
+Current memory:
+    Address      Value
+    num          1
+    num+1        ?
+    num+2        ?
+
+Current BL:
+BL = 2
+
+Instruction:
+    -> MOV [num+1], bl
+means:
+Store BL at the address one byte after num.
+
+Result:
+    Address      Value
+    num          1
+    num+1        2
+    num+2        ?
+
+Notice that num+1 does not mean addition of values.
+It means:
+Address of num + 1 byte
+So we are accessing the second byte of the reserved block.
+
+
+
+Memory State After All Operations
+Initial:
+    num          ?
+    num+1        ?
+    num+2        ?
+
+After:
+    -> MOV [num], bl
+    num          1
+    num+1        ?
+    num+2        ?
+
+After:
+    -> MOV [num+1], bl
+    num          1
+    num+1        2
+    num+2        ?
+
+Final memory:
+    Address      Value
+    num          1
+    num+1        2
+    num+2        ?
