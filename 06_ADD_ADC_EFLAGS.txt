@@ -1,0 +1,192 @@
+1) section .data
+The .data section is used for initialized variables.
+In this program it is empty because we are not creating any variables.
+
+
+2) section .text
+The .text section contains executable instructions.
+The CPU executes instructions written here.
+
+
+3) global _start
+This tells the linker that _start is the entry point of the program.
+Linux starts execution from _start.
+
+
+4) _start:
+This is the starting label of the program.
+Execution begins here.
+
+First Addition Example
+
+
+5) MOV eax, 1
+Moves the value 1 into EAX.
+EAX is a 32-bit register.
+After execution:
+    EAX = 00000001h
+
+Binary:
+    00000000 00000000 00000000 00000001
+
+
+6) MOV ebx, 2
+Moves the value 2 into EBX.
+After execution:
+    EBX = 00000002h
+
+Binary:
+    00000000 00000000 00000000 00000010
+
+
+7) ADD eax, ebx
+Syntax:
+    ADD destination, source
+
+Important:
+The destination changes.
+
+Operation:
+destination = destination + source
+
+So:
+    -> ADD eax, ebx
+
+means:
+    EAX = EAX + EBX
+
+Calculation:
+    EAX = 1 + 2
+
+Result:
+    EAX = 3
+
+Binary:
+    00000001
+    +
+    00000010
+    ----------
+    00000011
+
+Flags affected:
+    Parity Flag (PF)
+    Interupt Flag (IF)
+
+8) MOV cl, 0b11111111
+CL is an 8-bit register.
+Binary value:
+    CL = 11111111
+
+
+9) MOV dl, 0b00000001
+Loads 1 into DL.
+    DL = 00000001
+
+
+10) ADD cl, dl
+Adds DL to CL.
+Instruction:
+    CL = CL + DL
+
+Values:
+      11111111
+    + 00000001
+    -----------
+    1 00000000
+
+The result needs 9 bits.
+But CL can only store 8 bits.
+So:
+    CL = 00000000
+
+and the extra 1 goes into the Carry Flag.
+After addition:
+    CL = 0
+    CF = 1
+
+This is called an overflow due to carry out.
+Carry Flag (CF)
+Carry Flag stores the extra bit when addition exceeds the register size.
+
+For 8-bit:
+Maximum value:
+    11111111 = 255
+
+Adding:
+    255 + 1
+gives:
+    256
+Binary:
+    100000000
+But CL can store only:
+    00000000
+
+The leading 1 goes to CF.
+So:
+    CF = 1
+
+
+11) ADC ch, 0
+ADC means:
+Add With Carry
+
+Syntax:
+    ADC destination, source
+
+It performs:
+    destination = destination + source + CF
+
+Difference:
+ADD:
+    destination = destination + source
+
+ADC:
+    destination = destination + source + carry
+
+Current situation:
+Before ADC:
+    CF = 1
+
+Instruction:
+    -> ADC ch, 0
+
+means:
+    CH = CH + 0 + CF
+
+Since CF = 1:
+    CH = CH + 1
+
+Example:
+If:
+    CH = 00000000
+
+After ADC:
+    CH = 00000001
+
+Why use ADC?
+When adding numbers larger than the register size.
+
+Example:
+Adding two 16-bit numbers using 8-bit registers:
+   AH AL
+ + BH BL
+
+First add lower bytes:
+    -> ADD AL, BL
+
+If carry occurs:
+    CF = 1
+
+Then add higher bytes with carry:
+    -> ADC AH, BH
+This keeps the carry.
+
+
+12) INT 80h
+This triggers a Linux system call.
+Before this:
+    -> MOV eax,1
+
+means:
+system call number = exit
+The kernel terminates the program.
