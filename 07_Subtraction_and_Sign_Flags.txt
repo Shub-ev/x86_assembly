@@ -1,0 +1,174 @@
+1) section .data
+The .data section is normally used to store initialized variables.
+In this program it is empty because all values are placed directly into registers.
+
+
+2) section .text
+The .text section contains executable instructions.
+The CPU executes instructions stored in this section.
+
+
+3) global _start
+This tells the linker that _start is the entry point of the program.
+Execution begins here when Linux loads the program.
+
+
+4) _start:
+This label marks the beginning of execution.
+It is similar to the main() function in C.
+
+
+First Operation
+5) MOV eax, 5
+Loads the value 5 into EAX.
+After execution:
+    EAX = 5
+
+Binary representation:
+    00000000 00000000 00000000 00000101
+
+
+6) MOV ebx, 3
+Loads the value 3 into EBX.
+After execution:
+    EBX = 3
+
+Binary:
+    00000000 00000000 00000000 00000011
+
+
+7) SUB eax, ebx
+Syntax:
+    SUB destination, source
+
+Meaning:
+    destination = destination - source
+
+Therefore:
+    SUB eax, ebx
+
+means:
+    EAX = EAX - EBX
+
+Calculation:
+    5 - 3 = 2
+
+Result:
+    EAX = 2
+
+Binary:
+    00000010
+
+Flags after subtraction
+The result is positive and non-zero.
+Important flags:
+    IF = 1  (Interrupt Enable Flag)
+
+
+Second Operation
+8) MOV ecx, 5
+Loads 5 into ECX.
+After execution:
+    ECX = 5
+
+
+9) SUB eax, ecx
+Current value:
+    EAX = 2
+    ECX = 5
+
+Operation:
+    EAX = 2 - 5
+
+Result:
+    EAX = -3
+
+How negative numbers are stored
+Computers store negative integers using Two's Complement representation.
+For a 32-bit register:
+    +3  = 00000000 00000000 00000000 00000011
+
+To represent -3:
+Step 1: Write +3
+    00000000 00000000 00000000 00000011
+
+Step 2: Invert all bits
+    11111111 11111111 11111111 11111100
+
+Step 3: Add 1
+    11111111 11111111 11111111 11111101
+
+Therefore:
+    -3 = FFFFFFFDh
+
+After subtraction:
+    EAX = FFFFFFFDh
+
+which represents -3.
+Flags after 2 - 5
+
+Result:
+    -3
+
+Flags become:
+    AF = 1   (AUXILIARY CARRY FLAG)
+    SF = 1   (SIGN FLAG: result is negative)
+    CF = 1   (CARRY FLAG: borrow was needed)
+    IF = 1   (INTERRUPT ENABLE FLAG)
+
+What does CF = 1 mean here?
+For subtraction:
+CF = 1 means a borrow occurred
+
+Because:
+    2 - 5
+
+cannot be performed without borrowing.
+
+
+Third Operation
+10) MOV ebx, 3
+Loads 3 into EBX again.
+After execution:
+    EBX = 3
+
+
+11.) ADD eax, ebx
+Current values:
+    EAX = -3
+    EBX = 3
+
+Operation:
+    EAX = -3 + 3
+
+Result:
+    EAX = 0
+
+Binary:
+    00000000 00000000 00000000 00000000
+
+Flags after addition
+Result is exactly zero.
+
+Flags:
+    CF = 1 (Carry was generated out of bit 31 -> FFFFFFFDh + 3 = 100000000h)
+    ZF = 1 (Result equals Zero)
+    PF = 1 (Parity -> 1, parity is calculated from the lowest byte -> 00h in our case)
+    AF = 1 (AF tracks carry/borrow between bit 3 and bit 4)
+    IF = 1 (Interrupt Flag remains enabled)
+
+The Zero Flag becomes 1 whenever the result of an operation is zero.
+Example:
+    SUB eax, eax
+
+Result:
+    0
+
+Therefore:
+    ZF = 1
+
+In your program:
+    -3 + 3 = 0
+
+So:
+    ZF = 1
