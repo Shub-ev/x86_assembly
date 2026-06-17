@@ -1,0 +1,111 @@
+1. External Functions
+    -> extern printf
+    -> extern exit
+extern tells the assembler:
+These functions are defined elsewhere.
+They are provided by the C standard library (libc) and will be linked by GCC.
+
+
+2. Data Section
+Message Strings
+    -> msg  DD "Hello World!", 0
+    -> msg2 DD "Test message!", 0
+These are intended to be strings.
+For strings, it is more common to write:
+    -> msg  DB "Hello World!", 0
+    -> msg2 DB "Test message!", 0
+0 marks the end of the string (null terminator).
+
+Format String
+    -> fmt DB "Output is: %s %s", 10, 0
+Contents:
+    Output is: %s %s\n
+
+where:
+    10 = ASCII newline (\n)
+    0  = string terminator
+
+
+3. Why global main?
+    -> global main
+When linking with GCC:
+gcc program.o -o program
+the C runtime looks for:
+    -> int main()
+
+Therefore the assembly entry point must be:
+    -> main:
+instead of:
+    -> _start:
+
+
+4. Preparing Arguments for printf
+    -> PUSH msg2
+    -> PUSH msg
+    -> PUSH fmt
+C declaration:
+    printf(fmt, msg, msg2);
+Why Push in Reverse Order?
+x86 C calling convention (cdecl) passes arguments:
+    Right → Left
+So:
+    printf(fmt, msg, msg2);
+becomes:
+    -> PUSH msg2
+    -> PUSH msg
+    -> PUSH fmt
+Stack Layout Before CALL
+Top of stack:
+    fmt
+    msg
+    msg2
+After:
+    -> CALL printf
+printf sees:
+    printf(fmt, msg, msg2);
+
+
+5. Calling printf
+    -> CALL printf
+CPU actions:
+* Step 1
+    Push return address:
+        Address of next instruction onto the stack.
+* Step 2
+    Jump to:
+        printf()
+    inside libc.
+    printf receives:
+        printf("Output is: %s %s\n",
+            "Hello World!",
+            "Test message!");
+    Output:
+        Output is: Hello World! Test message!
+
+
+6. Calling exit
+    -> PUSH 1
+    -> CALL exit
+Equivalent C code:
+    exit(1);
+Argument:
+    1 = exit status
+Why No INT 80h?
+Earlier programs used:
+    -> MOV eax, 1
+    -> INT 80h
+which directly invokes a Linux system call.
+Here:
+    CALL exit
+calls the C library function instead.
+The library eventually performs the required system call internally.
+Calling Convention Used
+This program uses:
+    cdecl
+Rules:
+    Arguments pushed right-to-left.
+    Return value stored in EAX.
+    Caller cleans the stack.
+    Function returns using RET.
+    Missing Stack Cleanup
+
