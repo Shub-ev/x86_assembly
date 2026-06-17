@@ -1,0 +1,211 @@
+1. MUL vs IMUL
+There are two multiplication instructions in x86:
+    MUL   = Unsigned multiplication
+    IMUL  = Signed multiplication
+
+The difference is how the CPU interprets the bit patterns.
+Example:
+    FFh = 255  (unsigned)
+    FFh = -1   (signed)
+The bits are identical.
+Only the interpretation changes.
+
+
+2. First Multiplication
+    -> MOV al, 2
+Load 2 into AL.
+    AL = 2
+Binary:
+    00000010
+
+    -> MOV bl, 5
+Load 5 into BL.
+    BL = 5
+Binary:
+    00000101
+
+    -> MUL bl
+
+For 8-bit multiplication:
+    -> MUL r/m8
+
+means:
+    AX = AL × operand
+
+Notice something important:
+You do not specify the destination.
+The destination is automatically AX.
+
+So:
+    -> MUL bl
+
+means:
+    -> AX = AL × BL
+
+Calculation:
+    2 × 5 = 10
+Result:
+    AX = 10
+Binary:
+    00000000 00001010
+
+Hex:
+    000Ah
+After execution:
+    AH = 00h
+    AL = 0Ah
+    AX = 000Ah
+
+
+3. Second Multiplication
+    -> MOV al, 0xFF
+Load FFh into AL.
+Binary:
+    11111111
+
+Unsigned interpretation:
+    255
+Signed interpretation:
+    -1
+
+Since we are using MUL, the CPU uses:
+    255
+
+    -> MOV bl, 2
+    BL = 2
+
+    -> MUL bl
+Again:
+    AX = AL × BL
+Unsigned calculation:
+    255 × 2
+Result:
+    510
+
+Decimal:
+    510
+Hex:
+    01FEh
+Binary:
+    00000001 11111110
+Stored in AX:
+    AH = 01h
+    AL = FEh
+Therefore:
+    AX = 01FEh
+
+Important Observation
+After multiplication:
+    AL = FEh
+If interpreted as signed:
+    FEh = -2
+If interpreted as unsigned:
+    FEh = 254
+
+So your comment:
+    al = -2
+
+is only true if AL is interpreted as a signed value.
+The actual multiplication result is:
+    AX = 510
+not AL.
+The complete result of an 8-bit multiplication is always stored in AX.
+
+Why AX?
+Maximum 8-bit value:
+    255
+Largest multiplication:
+    255 × 255
+Result:
+    65025
+A single byte cannot store that.
+Therefore x86 stores the result in AX (16 bits).
+
+
+4. Third Multiplication
+    -> MOV al, 0xFF
+    AL = FFh
+Bits:
+    11111111
+This time we use IMUL.
+For signed multiplication:
+    FFh = -1
+
+    -> MOV bl, 2
+    BL = 2
+
+    -> IMUL bl
+For 8-bit signed multiplication:
+    AX = AL × BL
+but using signed interpretation.
+Calculation:
+    -1 × 2
+Result:
+    -2
+
+How is -2 stored?
+Two's complement:
+Positive 2:
+    00000000 00000010
+Invert bits:
+    11111111 11111101
+Add 1:
+    11111111 11111110
+
+Result:
+    FFFEh
+Stored in AX:
+    AH = FFh
+    AL = FEh
+Therefore:
+    AX = FFFEh
+
+which represents:
+-2
+
+Comparison of MUL and IMUL
+    * MUL
+        AL = FFh
+        BL = 02h
+Unsigned:
+    255 × 2 = 510
+Result:
+    AX = 01FEh
+
+    * IMUL
+        AL = FFh
+        BL = 02h
+Signed:
+    -1 × 2 = -2
+Result:
+    AX = FFFEh
+
+Why the Results Are Different
+The bit pattern:
+    FFh
+can mean:
+    255
+or:
+    -1
+
+depending on whether the operation is signed or unsigned.
+MUL assumes:
+    255
+IMUL assumes:
+    -1
+
+Same bits.
+Different interpretation.
+Different result.
+
+
+5. INT 80h
+This instruction invokes the Linux kernel.
+However, no valid system call number has been loaded into EAX before executing INT 80h.
+The lower 16 bits of EAX have been modified by MUL and IMUL.
+After the final IMUL:
+    AX = FFFEh
+Therefore EAX does not contain:
+    1
+
+which is the exit system call.
