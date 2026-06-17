@@ -1,0 +1,110 @@
+1. Push Function Arguments
+    -> PUSH 4
+    -> PUSH 1
+Arguments are pushed right-to-left.
+After these pushes:
+    -> ESP → 1
+             4
+
+
+2. CALL addTwo
+    -> CALL addTwo
+CALL performs:
+    Push return address
+    Jump to addTwo
+Stack becomes:
+    ESP → Return Address
+            1
+            4
+
+
+3. Function Prologue
+    -> PUSH ebp
+Saves the caller's ebp.
+Stack:
+    ESP →   Old EBP
+            Return Address
+            1
+            4
+
+    -> MOV EBP, ESP
+Creates a stable stack frame.
+EBP → Old EBP
+Now EBP will be used to access parameters.
+
+
+4. Stack Layout Inside addTwo
+After the prologue:
+    Higher Addresses
+    --------------------
+    [EBP+12] = 4
+    [EBP+8 ] = 1
+    [EBP+4 ] = Return Address
+    [EBP   ] = Old EBP
+    --------------------
+    Lower Addresses
+
+Notice:
+    First pushed argument  (4)  → [EBP+12]
+    Last pushed argument   (1)  → [EBP+8]
+
+
+5. Load Arguments
+    -> MOV eax, [ebp + 8]
+Loads:
+    EAX = 1
+
+    -> MOV ebx, [ebp + 12]
+Loads:
+    EBX = 4
+
+Current state:
+        Register	Value
+        EAX	        1
+        EBX	        4
+
+
+6. Add the Numbers
+    -> ADD eax, ebx
+Calculation:
+    1 + 4 = 5
+Result:
+    EAX = 5
+By convention, EAX is used as the return value register.
+
+
+7. Restore EBP
+    -> POP ebp
+Restores the caller's original EBP.
+Stack becomes:
+    ESP → Return Address
+             1
+             4
+
+
+8. Return to Caller
+    -> RET
+RET:
+Pops the return address.
+Jumps back to it.
+Execution resumes in main immediately after:
+    -> CALL addTwo
+
+
+9. Use the Returned Value
+After returning:
+EAX = 5
+    -> MOV ebx, eax
+Result:
+    EBX = 5
+
+
+10. Exit Program
+    -> MOV eax, 1
+    -> INT 80h
+Linux syscall:
+        Register	Value
+        EAX	        1 (sys_exit)
+        EBX	        5 (exit code)
+Program exits with status:
+    5
