@@ -1,0 +1,95 @@
+1. Data Section
+    -> asd DD 5.34
+    -> qwe DD 4.12
+Stores two 32-bit floating-point numbers:
+        Variable	Value
+        asd	        5.34
+        qwe	        4.12
+
+
+2. Load Floats into XMM Registers
+    -> MOVSS xmm0, [asd]
+    -> MOVSS xmm1, [qwe]
+After execution:
+        Register	Value
+        xmm0	        5.34
+        xmm1	        4.12
+
+
+3. Compare Floating-Point Values
+    -> UCOMISS xmm0, xmm1
+Meaning
+Unordered Compare Scalar Single-Precision Float
+Compares:
+    xmm0 ? xmm1
+    5.34 ? 4.12
+
+Just like CMP, no result is stored.
+Instead, CPU flags are updated:
+    ZF (Zero Flag)
+    CF (Carry Flag)
+    PF (Parity Flag)
+
+Comparison Outcomes
+    If xmm0 > xmm1
+        ZF = 0
+        CF = 0
+
+    If xmm0 < xmm1
+        ZF = 0
+        CF = 1
+
+    If xmm0 == xmm1
+        ZF = 1
+        CF = 0
+
+    If either value is NaN
+        ZF = 1
+        CF = 1
+        PF = 1
+This is why the instruction is called Unordered Compare.
+
+
+4. Conditional Jump
+    -> JBE _lab
+    JBE
+    Jump if Below or Equal
+Condition:
+    CF = 1 OR ZF = 1
+Meaning:
+    xmm0 <= xmm1
+Current Comparison
+    5.34 > 4.12
+
+Flags become:
+    ZF = 0
+    CF = 0
+
+Therefore:
+    JBE _lab
+    is not taken.
+Execution continues:
+    JMP _rts
+
+
+5. Execute _rts
+_rts:
+    MOV ebx, 2
+
+Result:
+    EBX = 2
+This indicates:
+    xmm0 > xmm1
+
+
+6. Program Exit
+_end:
+    MOV eax, 1
+    INT 80h
+
+Linux exit syscall:
+        Register	Value
+        EAX	        1 (sys_exit)
+        EBX	        2 (exit status)
+Program exits with code:
+    2
