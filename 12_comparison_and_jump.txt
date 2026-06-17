@@ -1,0 +1,164 @@
+1. Load Values
+    -> MOV eax, 1
+    -> MOV ebx, 2
+
+Registers contain:
+    Register	    Value
+    EAX	            1
+    EBX	            2
+
+
+2. Compare Values
+    -> CMP eax, ebx
+CMP performs:
+    eax - ebx
+    1 - 2 = -1
+The result is not stored anywhere.
+
+Only CPU flags are updated:
+Flag	Value	Reason
+ZF	0	Result is not zero
+SF	1	Result is negative
+CF	1	Borrow occurred
+OF	0	No signed overflow
+
+
+3. Jump if Less
+    -> JL _less
+    JL = Jump if Less (signed comparison)
+
+Condition:
+    SF ≠ OF
+Current flags:
+    SF = 1
+    OF = 0
+Since:
+    1 ≠ 0
+Jump is taken.
+Execution moves to:
+    _less:
+
+
+4. Execute _less Block
+    -> MOV ecx, 2
+Now:
+    ECX = 2
+This indicates:
+    eax < ebx
+
+
+5. Jump to End
+    -> JMP _end
+Unconditional jump.
+Execution moves directly to:
+    _end:
+
+
+6. Program Exit
+    -> MOV eax, 1
+    -> MOV ebx, 1
+    -> INT 80h
+
+Linux system call:
+    eax = 1  → sys_exit
+    ebx = 1  → exit code
+Program terminates with exit status:
+    1
+Why _more Never Executes
+_more:
+    -> MOV ecx, 1
+There is no jump leading to _more.
+To reach it, code should be:
+    -> JG _more
+    -> JL _less
+Currently:
+    -> CMP eax, ebx
+    -> JL _less
+    -> JMP _end
+So _more is unreachable.
+
+
+
+Types of Jumps
+1. Unconditional Jump
+-> JMP label
+Always jumps.
+Example:
+    -> JMP finish
+
+2. Equality Jumps
+i.  -> JE / JZ
+Jump if Equal / Zero
+Condition:
+    ZF = 1
+Example:
+    -> CMP eax, ebx
+    -> JE equal
+
+ii. -> JNE / JNZ
+Jump if Not Equal
+Condition:
+    ZF = 0
+Example:
+    -> CMP eax, ebx
+
+iii.-> JNE notequal
+Signed Comparison Jumps
+Used when numbers may be negative.
+JL (Jump if Less)
+Condition:
+    SF ≠ OF
+Example:
+    -> CMP eax, ebx
+
+iv. -> JL less
+Meaning:
+    eax < ebx
+
+v.  -> JLE (Jump if Less or Equal)
+Condition:
+    ZF = 1 OR SF ≠ OF
+Meaning:
+    eax <= ebx
+
+vi. -> JG (Jump if Greater)
+Condition:
+    ZF = 0 AND SF = OF
+Meaning:
+    eax > ebx
+
+vii.-> JGE (Jump if Greater or Equal)
+Condition:
+    SF = OF
+Meaning:
+    eax >= ebx
+
+Unsigned Comparison Jumps
+Used when values are always positive (addresses, sizes, etc.).
+i.  -> JB (Jump if Below)
+Condition:
+CF = 1
+Meaning:
+    eax < ebx
+(unsigned)
+
+ii. -> JBE (Jump if Below or Equal)
+Condition:
+    CF = 1 OR ZF = 1
+Meaning:
+    eax <= ebx
+(unsigned)
+
+iii.-> JA (Jump if Above)
+Condition:
+    CF = 0 AND ZF = 0
+Meaning:
+    eax > ebx
+(unsigned)
+
+iv. -> JAE (Jump if Above or Equal)
+Condition:
+    CF = 0
+Meaning:
+    eax >= ebx
+(unsigned)
