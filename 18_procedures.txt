@@ -1,0 +1,134 @@
+Procedures (Functions) in x86 Assembly
+This program demonstrates:
+    i.  Creating a procedure (addTwo)
+    ii. Calling a procedure using CALL
+    iii.Returning using RET
+    iv. Passing data through registers
+    v.  Receiving the result after returning
+
+
+1. Procedure Definition
+    -> addTwo:
+    ->      ADD eax, ebx
+    ->      RET
+
+addTwo is a procedure (function).
+It performs:
+    eax = eax + ebx
+Then:
+    -> RET
+returns control to the caller.
+
+
+2. Load Values
+    -> MOV eax, 5
+    -> MOV ebx, 4
+
+Registers:
+        Register	Value
+        EAX	        5
+        EBX	        4
+
+
+3. CALL Instruction
+    -> CALL addTwo
+CALL does two things:
+    Step 1: Save Return Address
+            CPU pushes the address of the next instruction onto the stack.
+            The next instruction is:
+                -> MOV ebx, eax
+            So its address is pushed onto the stack.
+
+            Stack:
+                ESP → Return Address
+
+    Step 2: Jump to Procedure
+            Execution jumps to:
+            -> addTwo:
+
+            Control Flow:
+            i.  Before CALL:
+            main
+             ↓
+            CALL addTwo
+
+            ii. After CALL:
+            main
+             ↓
+            CALL addTwo
+             ↓
+            addTwo
+
+
+4. Execute Procedure
+    -> ADD eax, ebx
+Calculation:
+    5 + 4 = 9
+Registers:
+        Register	Value
+        EAX	        9
+        EBX	        4
+
+
+5. RET Instruction
+    -> RET
+RET does the opposite of CALL.
+    Step 1
+        Pop the return address from the stack.
+        Return Address ← Stack
+
+    Step 2
+        Jump back to that address.
+        Execution resumes at:
+            -> MOV ebx, eax
+
+CALL and RET Internally
+CALL
+Conceptually:
+    -> PUSH return_address
+    -> JMP addTwo
+
+RET
+Conceptually:
+    -> POP return_address
+    -> JMP return_address
+
+Visual Example
+Before CALL:
+main:
+    -> CALL addTwo
+    -> MOV ebx, eax
+
+When CALL executes:
+Stack:
+    ESP → Address of MOV ebx,eax
+
+CPU jumps to:
+    addTwo:
+
+When RET executes:
+    Pop address from stack
+    Jump to that address
+
+Execution continues at:
+    -> MOV ebx, eax
+
+
+6. Use Returned Value
+After returning:
+EAX = 9
+    -> MOV ebx, eax
+Result:
+EBX = 9
+This is used as the program's exit code.
+
+
+7. Exit Program
+    -> MOV eax, 1
+    -> INT 80h
+Linux syscall:
+        Register	Value
+        EAX	        1 (sys_exit)
+        EBX	        9 (exit status)
+Program exits with code:
+    9
