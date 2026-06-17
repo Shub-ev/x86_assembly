@@ -1,0 +1,3 @@
+https://stackoverflow.com/questions/63793548/explanation-division-operator-assembly
+
+this solution explain well about DIV instruction
