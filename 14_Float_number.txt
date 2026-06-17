@@ -1,0 +1,106 @@
+1. Data Section
+section .data
+    -> flt DD 3.14
+    -> asd DD 2.3
+DD (Define Doubleword)
+Allocates 4 bytes (32 bits) of memory.
+Since 3.14 and 2.3 are floating-point values, they are stored as:
+IEEE-754 Single Precision (32-bit float)
+
+Memory:
+        Variable	Value
+        flt	        3.14
+        asd	        2.3
+
+
+2. XMM Registers
+Modern x86 processors provide SSE (Streaming SIMD Extensions) registers:
+XMM0, XMM1, XMM2, ... XMM15
+Each XMM register is:
+    128 bits (16 bytes)
+Commonly used for:
+    Floating-point arithmetic
+    SIMD operations
+    Vector calculations
+
+
+3. Load First Float
+    -> MOVSS xmm0, [flt]
+MOVSS
+    Move Scalar Single-Precision Floating Point Value
+Loads the 32-bit float stored at flt into xmm0.
+Result:
+    xmm0 = 3.14
+
+
+4. Load Second Float
+    -> MOVSS xmm1, [asd]
+Loads:
+    xmm1 = 2.3
+Current state:
+        Register	Value
+        xmm0	        3.14
+        xmm1	        2.3
+
+
+5. Floating-Point Addition
+    -> ADDSS xmm0, xmm1
+ADDSS
+Add Scalar Single-Precision Float
+
+Operation:
+    xmm0 = xmm0 + xmm1
+Calculation:
+    3.14 + 2.3 = 5.44
+
+Result:
+    xmm0 = 5.44
+xmm1 remains unchanged.
+
+        Register	Value
+        xmm0	        5.44
+        xmm1	        2.3
+Why Not Use ADD?
+Integer addition:
+    -> ADD eax, ebx
+works on integer values.
+Floating-point values require floating-point instructions:
+    -> ADDSS xmm0, xmm1
+because their binary representation follows the IEEE-754 floating-point format.
+
+Scalar vs Packed
+    Scalar (SS)
+    Works on one float value.
+    Example:
+        -> ADDSS xmm0, xmm1
+    adds only the lowest 32-bit float.
+
+Packed (PS)
+    Works on multiple floats simultaneously.
+    Example:
+        ADDPS xmm0, xmm1
+    can add four 32-bit floats at once.
+
+Program Exit
+    -> MOV eax, 1
+    -> MOV ebx, 1
+    -> INT 80h
+
+Linux system call:
+        Register	Value	Meaning
+        EAX	        1	sys_exit
+        EBX	        1	Exit code
+
+Program terminates.
+Important SSE Float Instructions
+        Instruction	Purpose
+        MOVSS	        Load/store single float
+        ADDSS	        Add float
+        SUBSS	        Subtract float
+        MULSS	        Multiply float
+        DIVSS	        Divide float
+        SQRTSS	        Square root
+
+Example:
+    -> MOVSS xmm0, [a]
+    -> MOVSS xmm1, [b]
