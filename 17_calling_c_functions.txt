@@ -1,0 +1,78 @@
+Purpose of the Program
+This program demonstrates:
+    i.   Calling a custom C function (test) from assembly.
+    ii.  Passing arguments using the stack.
+    iii. Receiving a return value from the function.
+    iv.  Using the return value as the program's exit code.
+
+
+1. External Functions
+    -> extern test
+Tells the assembler that test() is defined in another file (the C source file).
+
+    -> extern exit
+Tells the assembler that exit() is provided by the C standard library.
+
+
+2. Program Entry Point
+    -> global main
+    -> main:
+Since the program is linked using GCC, execution starts at:
+    int main()
+
+Therefore the assembly entry point is main.
+
+
+3. Push Function Arguments
+    -> PUSH 4
+    -> PUSH 8
+The function prototype is:
+    int test(int a, int b);
+Under the x86 cdecl calling convention, arguments are pushed:
+    -> Right → Left
+So:
+    test(8, 4);
+becomes:
+    PUSH 4
+    PUSH 8
+
+Stack Before CALL
+Top of stack:
+    4      ← b
+    8      ← a
+
+
+4. Call the Function
+    -> CALL test
+CPU actions:
+    Step 1
+        Push return address onto the stack.
+    Step 2
+        Jump to the C function:
+            test(8,4);
+        The C function executes:
+            printf("Test function called!\n");
+            return a + b;
+        Calculation:
+        8 + 4 = 12
+
+
+5. Return Value
+By x86 convention, integer return values are placed in:
+    EAX
+After returning:
+    EAX = 12
+
+
+6. Use Return Value
+    -> PUSH eax
+Pushes:
+    12
+onto the stack.
+Equivalent C code:
+    exit(12);
+
+7. Call exit
+    -> CALL exit
+Program terminates with:
+Exit Code = 12
