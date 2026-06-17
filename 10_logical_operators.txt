@@ -1,0 +1,203 @@
+1. section .text
+The .text section contains executable instructions.
+The CPU fetches and executes instructions from this section.
+
+
+2. global _start
+Makes the _start label visible to the linker.
+Linux begins program execution from _start.
+
+
+3. _start:
+Marks the starting point of the program.
+Execution begins here.
+
+
+4. MOV eax, 0b01001
+Loads binary value 01001 into EAX.
+    EAX = 01001
+Decimal:
+    9
+
+
+5. MOV ebx, 0b00111
+Loads binary value 00111 into EBX.
+    EBX = 00111
+Decimal:
+    7
+
+
+6. AND eax, ebx
+Syntax:
+    -> AND destination, source
+Meaning:
+    destination = destination AND source
+AND Truth Table:
+    0 AND 0 = 0
+    0 AND 1 = 0
+    1 AND 0 = 0
+    1 AND 1 = 1
+
+Calculation:
+  01001
+& 00111
+--------
+  00001
+
+Result:
+    EAX = 00001
+Decimal:
+    1
+
+
+7. MOV eax, 0b0011
+Loads:
+    EAX = 0011
+Decimal:
+    3
+
+
+8. MOV ebx, 0b1001
+Loads:
+    EBX = 1001
+Decimal:
+    9
+
+
+9. OR eax, ebx
+Syntax:
+    OR destination, source
+Meaning:
+    destination = destination OR source
+OR Truth Table:
+    0 OR 0 = 0
+    0 OR 1 = 1
+    1 OR 0 = 1
+    1 OR 1 = 1
+Calculation:
+  0011
+| 1001
+-------
+  1011
+
+Result:
+    EAX = 1011
+Decimal:
+    11
+NOT OPERATION
+
+
+10. NOT eax
+NOT performs a bitwise inversion.
+Every bit is flipped.
+Truth Table:
+    NOT 0 = 1
+    NOT 1 = 0
+
+Current value:
+    EAX = 0000000Bh
+Binary (32-bit):
+    00000000 00000000 00000000 00001011
+After NOT:
+    11111111 11111111 11111111 11110100
+Hex:
+    FFFFFFF4h
+
+As a signed number:
+    -12
+Result:
+    EAX = FFFFFFF4h
+
+
+11. MOV ebx, 0xF
+Loads:
+    EBX = 0000000Fh
+Binary:
+    00000000 00000000 00000000 00001111
+This is called a mask.
+The mask keeps only the lowest 4 bits.
+
+
+12. AND eax, ebx
+Current values:
+    EAX = FFFFFFF4h
+    EBX = 0000000Fh
+Binary:
+    11111111 11111111 11111111 11110100
+    00000000 00000000 00000000 00001111
+    ------------------------------------
+    00000000 00000000 00000000 00000100
+Result:
+    EAX = 00000100
+Decimal:
+    4
+Why Use a Mask?
+After NOT, many leading bits become 1.
+Sometimes we only care about a specific number of bits.
+Using:
+    AND eax, 0xF
+keeps only the last 4 bits and clears everything else.
+XOR OPERATION
+
+
+13. MOV ebx, 0b0101
+Loads:
+    EBX = 0101
+Decimal:
+    5
+Current value:
+    EAX = 0100
+Decimal:
+    4
+
+
+14. XOR eax, ebx
+Syntax:
+    XOR destination, source
+Meaning:
+    destination = destination XOR source
+XOR Truth Table:
+    0 XOR 0 = 0
+    0 XOR 1 = 1
+    1 XOR 0 = 1
+    1 XOR 1 = 0
+Calculation:
+    0100
+  ^ 0101
+  -------
+    0001
+
+Result:
+    EAX = 0001
+Decimal:
+    1
+
+Why Is XOR Useful?
+Toggle Bits
+    -> XOR eax, mask
+flips only the bits specified in the mask.
+Clear a Register
+    -> XOR eax, eax
+Result:
+    EAX = 0
+
+This is a very common way to clear registers.
+
+
+15. MOV eax, 1
+Loads Linux system call number:
+    1 = exit
+
+
+16. MOV ebx, 1
+Loads exit status code:
+    EBX = 1
+
+
+17. INT 80h
+Invokes the Linux kernel.
+The kernel sees:
+    EAX = 1
+which means:
+    exit()
+The program terminates.
