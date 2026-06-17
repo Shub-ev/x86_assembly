@@ -1,0 +1,187 @@
+1. section .text
+The .text section contains executable instructions.
+The CPU fetches and executes instructions from this section.
+
+
+2. global _start
+Makes _start visible to the linker.
+Linux starts execution from _start.
+
+
+3. _start:
+Marks the beginning of program execution.
+SHIFT OPERATIONS
+Shift instructions move bits left or right inside a register.
+Common shift instructions:
+    SHR = Logical Shift Right
+    SHL = Logical Shift Left
+    SAR = Arithmetic Shift Right
+    SAL = Arithmetic Shift Left
+
+
+4. MOV eax, 0b0010
+Loads binary value:
+    EAX = 0010
+
+
+5. SHR eax, 1
+Syntax:
+    -> SHR destination, count
+Meaning:
+Move all bits to the right by count positions.
+Current value:
+    0010
+Shift right by 1:
+    0010 -> 0001
+Result:
+    EAX = 0001
+
+Carry Flag
+The bit that falls off the right side goes into CF.
+Example:
+    0010
+Dropped bit:
+    0
+Therefore:
+    CF = 0
+
+
+6. SHR eax, 1
+Current value:
+    0001
+Shift:
+    0001 -> 0000
+Result:
+    EAX = 0
+Dropped bit:
+    1
+Therefore:
+    CF = 1
+Why SHR Looks Like Division
+Example:
+    8  = 1000b
+After:
+    SHR eax,1
+Result:
+    0100b = 4
+After another:
+    SHR eax,1
+Result:
+    0010b = 2
+So:
+    SHR by 1 ≈ divide by 2
+For positive integers.
+
+
+7. MOV eax, 1
+Loads:
+    EAX = 1
+Binary:
+0001
+
+
+8. SHL eax, 1
+Shift left by 1.
+Current value:
+    0001
+After shift:
+    0010
+Result:
+    EAX = 2
+
+
+9. SHL eax, 1
+Current value:
+    0010
+After shift:
+    0100
+Result:
+    EAX = 4
+Why SHL Looks Like Multiplication
+Example:
+    1 -> 2 -> 4 -> 8 -> 16
+Each left shift doubles the value.
+Therefore:
+    SHL by 1 ≈ multiply by 2
+
+For values that do not overflow.
+
+
+10. SAR eax, 1
+Current value:
+    EAX = 4
+Binary:
+    0100
+Shift:
+    0100 -> 0010
+Result:
+EAX = 2
+
+Difference Between SHR and SAR
+For positive numbers:
+    SHR and SAR produce the same result.
+Example:
+    0100 -> 0010
+Both give 2.
+
+For negative numbers they differ.
+Example:
+    -4 = 11111100
+
+Using SHR:
+    11111100 -> 01111110
+Result becomes positive.
+Sign information is lost.
+
+Using SAR:
+    11111100 -> 11111110
+Result:
+    -2
+The sign bit is preserved.
+
+Sign Bit
+For signed integers:
+    0 = positive
+    1 = negative
+
+The most significant bit is called the sign bit.
+SAR copies the sign bit when shifting.
+This keeps negative numbers negative.
+
+
+11. SAL eax, 1
+Current value:
+    0010
+After shift:
+    0100
+Result:
+    EAX = 4
+    SAL vs SHL
+On x86:
+SAL and SHL are identical instructions.
+Both perform:
+    Shift Left
+The assembler simply provides two names.
+Historically:
+    SAL = Arithmetic Shift Left
+    SHL = Logical Shift Left
+But internally they behave the same.
+
+
+12. MOV eax, 1
+Loads Linux system call number:
+    1 = exit
+
+
+13. MOV ebx, 1
+Loads exit status:
+    EBX = 1
+
+
+14. INT 80h
+Invokes the Linux kernel.
+The kernel sees:
+    EAX = 1
+which means:
+    exit()
+The program terminates.
